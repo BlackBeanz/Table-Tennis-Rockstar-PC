@@ -211,6 +211,16 @@ namespace TableTennisLauncher
             contentPanel.Children.Add(new TextBlock { Text="Overrides the scale shown in the display preset. Try 1x at 3440 x 1440 first.", TextWrapping=TextWrapping.Wrap, Foreground=Brushes.LightGray });
             chkFrameLog = new CheckBox { Content="Record frame timings (frametimes.csv)", Foreground=Brushes.White, Margin=new Thickness(0,8,0,8) };
             contentPanel.Children.Add(chkFrameLog);
+            contentPanel.Children.Add(CreateSectionTitle("GRAPHICS QUICK PRESETS"));
+            var presets = new WrapPanel { Margin=new Thickness(0,4,0,8) };
+            foreach (string name in new[]{"Original scaling", "GTX 1650 ultrawide", "Enhanced quality"}) {
+                var button = new Button { Content=name, Margin=new Thickness(0,0,6,4), Padding=new Thickness(8,4,8,4) };
+                string selected=name;
+                button.Click += (sender,args) => ApplyGraphicsPreset(selected);
+                presets.Children.Add(button);
+            }
+            contentPanel.Children.Add(presets);
+            contentPanel.Children.Add(new TextBlock { Text="Presets change graphics controls only. Save or launch to persist. Additional AA is optional; original game rendering remains unchanged.", TextWrapping=TextWrapping.Wrap, Foreground=Brushes.LightGray });
 
             contentPanel.Children.Add(CreateSectionTitle(UiText.T("PICTURE ASPECT RATIO")));
             comboAspect = new ComboBox { Height=26, Margin=new Thickness(0,4,0,6) };
@@ -451,6 +461,23 @@ namespace TableTennisLauncher
             root.Children.Add(btnPanel);
 
             Content = root;
+        }
+
+        private void ApplyGraphicsPreset(string name) {
+            comboFps.SelectedIndex=0;
+            if(name=="Original scaling") {
+                comboRenderScale.SelectedIndex=0;
+                comboAA.SelectedIndex=1;
+                comboPost.SelectedIndex=0;
+                return;
+            }
+            comboUltra.SelectedIndex=1;
+            rbUltra.IsChecked=true;
+            comboRenderScale.SelectedIndex=name=="GTX 1650 ultrawide"?1:2;
+            comboAA.SelectedIndex=0;
+            comboPost.SelectedIndex=0;
+            chkFrameLog.IsChecked=true;
+            chkShowFps.IsChecked=true;
         }
 
         private void ApplyLanguage() {
@@ -1306,6 +1333,25 @@ namespace TableTennisLauncher
                 selectedIso, resScale, width, height, isFullscreen.ToString().ToLower(), aa, post, showFps.ToString().ToLower(), targetFps);
 
             args += " --frame_log=" + (chkFrameLog.IsChecked == true).ToString().ToLowerInvariant();
+            if (chkFrameLog.IsChecked == true) {
+                try {
+                    string log=Path.Combine(distDir,"frametimes.csv");
+                    if(File.Exists(log)) {
+                        string archive=Path.Combine(distDir,"benchmarks");
+                        Directory.CreateDirectory(archive);
+                        string stem=DateTime.UtcNow.ToString("yyyyMMdd-HHmmss-fff")+"-"+Guid.NewGuid().ToString("N");
+                        File.Copy(log,Path.Combine(archive,stem+".csv"));
+                        string metadata=Path.Combine(distDir,"benchmark-settings.txt");
+                        if(File.Exists(metadata)) File.Copy(metadata,Path.Combine(archive,stem+".txt"));
+                    }
+                    File.WriteAllLines(Path.Combine(distDir,"benchmark-settings.txt"),new[]{
+                        "utc="+DateTime.UtcNow.ToString("o"),"output="+width+"x"+height,
+                        "render_scale="+resScale,"aa="+aa,"post="+post,"requested_fps="+targetFps,
+                        "fullscreen="+isFullscreen,"aspect="+SelectedAspect()
+                    });
+                } catch(IOException) { }
+                  catch(UnauthorizedAccessException) { }
+            }
             args += " --display_aspect="+SelectedAspect();
             args += " --game_language="+SelectedLanguage();
             args += " --button_prompts=" + (comboButtons.SelectedIndex == 1 ? "xbox" : comboButtons.SelectedIndex == 2 ? "playstation" : "auto");
