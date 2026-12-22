@@ -50,7 +50,8 @@ namespace TableTennisLauncher
         private RadioButton rb720, rb1080, rb1440, rb4k, rbUltra;
         private CheckBox chkFullscreen, chkShowFps;
         private ComboBox comboFps, comboUltra, comboAspect, comboLanguage;
-        private ComboBox comboAA, comboPost;
+        private ComboBox comboAA, comboPost, comboRenderScale;
+        private CheckBox chkFrameLog;
         private TextBlock txtStatus;
 
         private string configFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "settings.ini");
@@ -202,6 +203,14 @@ namespace TableTennisLauncher
             Grid.SetRow(comboUltra, 2); Grid.SetColumn(comboUltra, 1);
             resGrid.Children.Add(rbUltra);resGrid.Children.Add(comboUltra);
             contentPanel.Children.Add(resGrid);
+            contentPanel.Children.Add(CreateSectionTitle("INDEPENDENT 3D SCALE (EXPERIMENTAL)"));
+            comboRenderScale = new ComboBox { Height=28, Margin=new Thickness(0,4,0,6) };
+            foreach (string item in new[]{"Auto - original preset", "1x - performance", "2x - quality", "3x - maximum"}) comboRenderScale.Items.Add(item);
+            comboRenderScale.SelectedIndex=0;
+            contentPanel.Children.Add(comboRenderScale);
+            contentPanel.Children.Add(new TextBlock { Text="Overrides the scale shown in the display preset. Try 1x at 3440 x 1440 first.", TextWrapping=TextWrapping.Wrap, Foreground=Brushes.LightGray });
+            chkFrameLog = new CheckBox { Content="Record frame timings (frametimes.csv)", Foreground=Brushes.White, Margin=new Thickness(0,8,0,8) };
+            contentPanel.Children.Add(chkFrameLog);
 
             contentPanel.Children.Add(CreateSectionTitle(UiText.T("PICTURE ASPECT RATIO")));
             comboAspect = new ComboBox { Height=26, Margin=new Thickness(0,4,0,6) };
@@ -1027,6 +1036,8 @@ namespace TableTennisLauncher
             bool network = false, checkUpdates = true;
             string iso = "";
             string res = "1080p";
+            int renderScale = 0;
+            bool frameLog = false;
             string aspect = "auto";
             string language = "en";
             int framerate = 60;
@@ -1045,7 +1056,9 @@ namespace TableTennisLauncher
                         if (parts.Length != 2) continue;
                         string key = parts[0].Trim();
                         string val = parts[1].Trim();
-                        if (key == "check_updates") bool.TryParse(val,out checkUpdates);
+                        if (key == "render_scale") int.TryParse(val,out renderScale);
+                        else if (key == "frame_log") bool.TryParse(val,out frameLog);
+                        else if (key == "check_updates") bool.TryParse(val,out checkUpdates);
                         else if (key == "button_prompts") buttons = val;
                         else if (key == "display_aspect") aspect = val;
                         else if (key == "game_language") language = val;
@@ -1088,6 +1101,8 @@ namespace TableTennisLauncher
                 catch { }
             }
 
+            comboRenderScale.SelectedIndex = renderScale >= 0 && renderScale <= 3 ? renderScale : 0;
+            chkFrameLog.IsChecked = frameLog;
             txtIsoPath.Text = iso;
             UpdateIsoStatus();
 
@@ -1158,6 +1173,8 @@ namespace TableTennisLauncher
                 {
                     "iso_path=" + iso,
                     "resolution=" + res,
+                    "render_scale=" + Math.Max(0,comboRenderScale.SelectedIndex),
+                    "frame_log=" + (chkFrameLog.IsChecked == true).ToString().ToLowerInvariant(),
                     "display_aspect=" + SelectedAspect(),
                     "game_language=" + SelectedLanguage(),
                     "framerate=" + targetFps,
@@ -1281,10 +1298,14 @@ namespace TableTennisLauncher
                 return;
             }
 
+            if (comboRenderScale.SelectedIndex >= 1 && comboRenderScale.SelectedIndex <= 3)
+                resScale = comboRenderScale.SelectedIndex;
+
             string args = string.Format(
                 "--game_data_root=\"{0}\" --resolution_scale={1} --draw_resolution_scale_x={1} --draw_resolution_scale_y={1} --window_width={2} --window_height={3} --fullscreen={4} --swap_post_effect={5} --present_effect={6} --show_fps={7} --framerate={8} --protect_zero=false --gpu_allow_invalid_fetch_constants=true",
                 selectedIso, resScale, width, height, isFullscreen.ToString().ToLower(), aa, post, showFps.ToString().ToLower(), targetFps);
 
+            args += " --frame_log=" + (chkFrameLog.IsChecked == true).ToString().ToLowerInvariant();
             args += " --display_aspect="+SelectedAspect();
             args += " --game_language="+SelectedLanguage();
             args += " --button_prompts=" + (comboButtons.SelectedIndex == 1 ? "xbox" : comboButtons.SelectedIndex == 2 ? "playstation" : "auto");
