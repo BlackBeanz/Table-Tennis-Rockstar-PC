@@ -52,6 +52,7 @@ namespace TableTennisLauncher
         private ComboBox comboFps, comboUltra, comboAspect, comboLanguage;
         private ComboBox comboAA, comboPost, comboRenderScale;
         private CheckBox chkFrameLog;
+        private ComboBox comboAniso, comboFsrSharp, comboCasSharp;
         private TextBlock txtStatus;
 
         private string configFile = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "settings.ini");
@@ -328,6 +329,10 @@ namespace TableTennisLauncher
             graphGrid.Children.Add(lblPost);
             graphGrid.Children.Add(comboPost);
             contentPanel.Children.Add(graphGrid);
+            contentPanel.Children.Add(CreateSectionTitle("ADVANCED TEXTURE & SHARPENING"));
+            comboAniso=AddGraphicsChoice("Texture filtering",new[]{"Original game","Disabled","1x","2x","4x","8x","16x"},0);
+            comboFsrSharp=AddGraphicsChoice("FSR sharpness reduction (lower = sharper)",new[]{"0.0","0.2 (default)","0.5","1.0","1.5","2.0"},1);
+            comboCasSharp=AddGraphicsChoice("CAS additional sharpness",new[]{"0.0 (default)","0.25","0.5","0.75","1.0"},0);
 
             contentPanel.Children.Add(CreateSectionTitle(UiText.T("CONTROLLER BUTTON ICONS")));
             comboButtons = new ComboBox { Height = 28, Margin = new Thickness(0,4,0,8) };
@@ -463,7 +468,24 @@ namespace TableTennisLauncher
             Content = root;
         }
 
+        private ComboBox AddGraphicsChoice(string label,string[] choices,int initial) {
+            contentPanel.Children.Add(new TextBlock {Text=label,Foreground=Brushes.White,Margin=new Thickness(0,6,0,2)});
+            var combo=new ComboBox {Height=28,Margin=new Thickness(0,0,0,4)};
+            foreach(string choice in choices) combo.Items.Add(choice);
+            combo.SelectedIndex=initial;
+            contentPanel.Children.Add(combo);
+            return combo;
+        }
+        private void RestoreGraphicsChoice(ComboBox combo,string value) {
+            int index;
+            if(int.TryParse(value,out index) && index>=0 && index<combo.Items.Count) combo.SelectedIndex=index;
+        }
+        private string FsrReduction() {return new[]{"0.0","0.2","0.5","1.0","1.5","2.0"}[Math.Max(0,comboFsrSharp.SelectedIndex)];}
+        private string CasSharpness() {return new[]{"0.0","0.25","0.5","0.75","1.0"}[Math.Max(0,comboCasSharp.SelectedIndex)];}
         private void ApplyGraphicsPreset(string name) {
+            comboAniso.SelectedIndex=0;
+            comboFsrSharp.SelectedIndex=1;
+            comboCasSharp.SelectedIndex=0;
             comboFps.SelectedIndex=0;
             if(name=="Original scaling") {
                 comboRenderScale.SelectedIndex=0;
@@ -477,7 +499,7 @@ namespace TableTennisLauncher
             comboAA.SelectedIndex=0;
             comboPost.SelectedIndex=0;
             chkFrameLog.IsChecked=true;
-            chkShowFps.IsChecked=true;
+            chkShowFps.IsChecked=false;
         }
 
         private void ApplyLanguage() {
@@ -1084,6 +1106,9 @@ namespace TableTennisLauncher
                         string key = parts[0].Trim();
                         string val = parts[1].Trim();
                         if (key == "render_scale") int.TryParse(val,out renderScale);
+                        if (key == "advanced_aniso_index") RestoreGraphicsChoice(comboAniso,val);
+                        if (key == "advanced_fsr_index") RestoreGraphicsChoice(comboFsrSharp,val);
+                        if (key == "advanced_cas_index") RestoreGraphicsChoice(comboCasSharp,val);
                         else if (key == "frame_log") bool.TryParse(val,out frameLog);
                         else if (key == "check_updates") bool.TryParse(val,out checkUpdates);
                         else if (key == "button_prompts") buttons = val;
@@ -1201,6 +1226,9 @@ namespace TableTennisLauncher
                     "iso_path=" + iso,
                     "resolution=" + res,
                     "render_scale=" + Math.Max(0,comboRenderScale.SelectedIndex),
+                     "advanced_aniso_index="+comboAniso.SelectedIndex,
+                     "advanced_fsr_index="+comboFsrSharp.SelectedIndex,
+                     "advanced_cas_index="+comboCasSharp.SelectedIndex,
                     "frame_log=" + (chkFrameLog.IsChecked == true).ToString().ToLowerInvariant(),
                     "display_aspect=" + SelectedAspect(),
                     "game_language=" + SelectedLanguage(),
@@ -1332,6 +1360,7 @@ namespace TableTennisLauncher
                 "--game_data_root=\"{0}\" --resolution_scale={1} --draw_resolution_scale_x={1} --draw_resolution_scale_y={1} --window_width={2} --window_height={3} --fullscreen={4} --swap_post_effect={5} --present_effect={6} --show_fps={7} --framerate={8} --protect_zero=false --gpu_allow_invalid_fetch_constants=true",
                 selectedIso, resScale, width, height, isFullscreen.ToString().ToLower(), aa, post, showFps.ToString().ToLower(), targetFps);
 
+            args += " --anisotropic_override="+(comboAniso.SelectedIndex-1)+" --present_fsr_sharpness_reduction="+FsrReduction()+" --present_cas_additional_sharpness="+CasSharpness();
             args += " --frame_log=" + (chkFrameLog.IsChecked == true).ToString().ToLowerInvariant();
             if (chkFrameLog.IsChecked == true) {
                 try {
@@ -1347,7 +1376,8 @@ namespace TableTennisLauncher
                     File.WriteAllLines(Path.Combine(distDir,"benchmark-settings.txt"),new[]{
                         "utc="+DateTime.UtcNow.ToString("o"),"output="+width+"x"+height,
                         "render_scale="+resScale,"aa="+aa,"post="+post,"requested_fps="+targetFps,
-                        "fullscreen="+isFullscreen,"aspect="+SelectedAspect()
+                        "fullscreen="+isFullscreen,"aspect="+SelectedAspect(),
+                        "anisotropic_override="+(comboAniso.SelectedIndex-1),"fsr_sharpness_reduction="+FsrReduction(),"cas_additional_sharpness="+CasSharpness()
                     });
                 } catch(IOException) { }
                   catch(UnauthorizedAccessException) { }
