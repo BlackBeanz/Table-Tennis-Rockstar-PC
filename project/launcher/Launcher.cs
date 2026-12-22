@@ -330,9 +330,9 @@ namespace TableTennisLauncher
             graphGrid.Children.Add(comboPost);
             contentPanel.Children.Add(graphGrid);
             contentPanel.Children.Add(CreateSectionTitle("ADVANCED TEXTURE & SHARPENING"));
-            comboAniso=AddGraphicsChoice("Texture filtering",new[]{"Original game","Disabled","1x","2x","4x","8x","16x"},0);
-            comboFsrSharp=AddGraphicsChoice("FSR sharpness reduction (lower = sharper)",new[]{"0.0","0.2 (default)","0.5","1.0","1.5","2.0"},1);
-            comboCasSharp=AddGraphicsChoice("CAS additional sharpness",new[]{"0.0 (default)","0.25","0.5","0.75","1.0"},0);
+            comboAniso=AddGraphicsChoice(contentPanel,"Texture filtering",new[]{"Original game","Disabled","1x","2x","4x","8x","16x"},0);
+            comboFsrSharp=AddGraphicsChoice(contentPanel,"FSR sharpness reduction (lower = sharper)",new[]{"0.0","0.2 (default)","0.5","1.0","1.5","2.0"},1);
+            comboCasSharp=AddGraphicsChoice(contentPanel,"CAS additional sharpness",new[]{"0.0 (default)","0.25","0.5","0.75","1.0"},0);
 
             contentPanel.Children.Add(CreateSectionTitle(UiText.T("CONTROLLER BUTTON ICONS")));
             comboButtons = new ComboBox { Height = 28, Margin = new Thickness(0,4,0,8) };
@@ -468,7 +468,7 @@ namespace TableTennisLauncher
             Content = root;
         }
 
-        private ComboBox AddGraphicsChoice(string label,string[] choices,int initial) {
+        private ComboBox AddGraphicsChoice(Panel contentPanel,string label,string[] choices,int initial) {
             contentPanel.Children.Add(new TextBlock {Text=label,Foreground=Brushes.White,Margin=new Thickness(0,6,0,2)});
             var combo=new ComboBox {Height=28,Margin=new Thickness(0,0,0,4)};
             foreach(string choice in choices) combo.Items.Add(choice);
