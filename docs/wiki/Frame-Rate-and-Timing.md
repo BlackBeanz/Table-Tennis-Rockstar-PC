@@ -45,3 +45,9 @@ Local evidence: timing_candidates.csv, timing_references.txt, timing_deep_audit.
 
 ## Status
 Research only. No validated unlocked-FPS implementation. The simulation update loop and interpolation feasibility remain unresolved. Do not remove the 60 FPS limiter as a standalone fix.
+
+
+## Runtime instrumentation (2026-12-22)
+Static extraction shows sub_822BC590 contains a conditional presentation loop, not necessarily the main match loop. sub_8214FC90 alternates buffer indices after submission. sub_822C08D8 advances counters and invokes indirect callbacks. Do not assume these are physics updates.
+
+The experimental setup installs patch_timing_trace.py after native hash verification. Set PONG_TRACE=1 before launching tabletennis.exe to record pong_timing_trace.csv in the process working directory. Eight function entry probes and indirect calls in sub_822BC590 and sub_822C08D8 record monotonic microseconds, thread hash, event name and target address. Limit: 500000 events. Exit normally to flush output. Remove the environment variable to disable recording. Collect a 60 Hz match baseline before attempting any pacing changes. No timestep or limiter changes are made by this patch. Build and runtime validation remain pending; tracing overhead can affect performance.
