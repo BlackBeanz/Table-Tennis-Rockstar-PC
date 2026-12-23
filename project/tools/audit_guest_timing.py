@@ -12,7 +12,7 @@ PATTERNS = {
     "wait": re.compile(r"\b(?:__imp__)?(?:KeDelayExecutionThread|NtDelayExecution|VdWaitForVBlank)\b", re.I),
     "step_constant": re.compile(r"\b(?:0x3c888889|0x3f91111111111111|0x3c888888|0x3d088889)\b|\b0\.016666[0-9]*", re.I),
 }
-FUNCTION = re.compile(r"\b(?:REX_FUNC|REX_FUNC_IMPL)\s*\(\s*((?:__imp__)?sub_[0-9a-fA-F]+)\s*\)|\bvoid\s+((?:__imp__)?sub_[0-9a-fA-F]+)\s*\(")
+FUNCTION = re.compile(r"\b(?:DEFINE_REX_FUNC|REX_FUNC|REX_FUNC_IMPL)\s*\(\s*((?:__imp__)?sub_[0-9a-fA-F]+)\s*\)|\bvoid\s+((?:__imp__)?sub_[0-9a-fA-F]+)\s*\(")
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
