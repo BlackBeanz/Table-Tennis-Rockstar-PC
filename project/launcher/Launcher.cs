@@ -214,7 +214,7 @@ namespace TableTennisLauncher
             contentPanel.Children.Add(chkFrameLog);
             contentPanel.Children.Add(CreateSectionTitle("GRAPHICS QUICK PRESETS"));
             var presets = new WrapPanel { Margin=new Thickness(0,4,0,8) };
-            foreach (string name in new[]{"Original scaling", "GTX 1650 ultrawide", "Enhanced quality"}) {
+            foreach (string name in new[]{"Original scaling", "GTX 1650 ultrawide", "GTX 1650 diagnostic 1080p", "Enhanced quality"}) {
                 var button = new Button { Content=name, Margin=new Thickness(0,0,6,4), Padding=new Thickness(8,4,8,4) };
                 string selected=name;
                 button.Click += (sender,args) => ApplyGraphicsPreset(selected);
@@ -491,6 +491,16 @@ namespace TableTennisLauncher
                 comboRenderScale.SelectedIndex=0;
                 comboAA.SelectedIndex=1;
                 comboPost.SelectedIndex=0;
+                return;
+            }
+            if(name=="GTX 1650 diagnostic 1080p") {
+                rb1080.IsChecked=true;
+                comboRenderScale.SelectedIndex=1;
+                comboAniso.SelectedIndex=0;
+                comboAA.SelectedIndex=0;
+                comboPost.SelectedIndex=2;
+                chkFrameLog.IsChecked=true;
+                chkShowFps.IsChecked=false;
                 return;
             }
             comboUltra.SelectedIndex=1;
