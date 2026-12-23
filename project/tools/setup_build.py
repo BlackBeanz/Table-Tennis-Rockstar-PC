@@ -15,6 +15,7 @@ from disc_image import extract, validate
 from build_updater import install_support
 from patch_menu import patch as patch_menu
 from patch_native import patch as patch_native
+from patch_timing_trace import patch as patch_timing_trace
 
 ROOT = Path(__file__).resolve().parents[2]
 SDK_URL = 'https://github.com/rexglue/rexglue-sdk/releases/download/v0.10.0/rexglue-sdk-0.10.0-win-amd64.zip'
@@ -167,6 +168,7 @@ def main():
     # Recreate the supported input before applying the current hash-checked rules.
     run([sdk / 'bin/rexglue.exe', 'codegen', ROOT / 'project/tabletennis_manifest.toml', '--ignore-stamp'], cwd=ROOT)
     patch_native(ROOT / 'project/generated/default')
+    patch_timing_trace(ROOT / 'project/generated/default')
     if args.prepare_only:
         print('Preparation complete. Original-derived files remain local and ignored by Git.', flush=True)
         return
