@@ -9,7 +9,9 @@ $game=$games[0]
 $gameId=$game.Id
 $pattern="^pid_${gameId}_"
 $paths=@('\GPU Engine(*)\Utilization Percentage','\GPU Process Memory(*)\Dedicated Usage','\GPU Process Memory(*)\Shared Usage')
-Write-Host "Logging PID $gameId to $Output"
+$detail=[IO.Path]::ChangeExtension($Output,'engines.csv')
+$start=$game.StartTime.ToUniversalTime()
+Write-Host "Logging PID $gameId to $Output and $detail"
 try {
  while(!$game.HasExited){
   $samples=(Get-Counter -Counter $paths).CounterSamples
@@ -21,7 +23,11 @@ try {
   if($engines.Count){$peak=[math]::Round(($engines | Measure-Object CookedValue -Maximum).Maximum,2)}
   if($ded.Count){$dedMiB=[math]::Round(($ded | Measure-Object CookedValue -Sum).Sum/1MB,2)}
   if($shared.Count){$sharedMiB=[math]::Round(($shared | Measure-Object CookedValue -Sum).Sum/1MB,2)}
-  [pscustomobject]@{utc=[DateTime]::UtcNow.ToString('o');pid=$gameId;peak_engine_pct=$peak;dedicated_mib=$dedMiB;shared_mib=$sharedMiB;engine_samples=$engines.Count} | Export-Csv -LiteralPath $Output -Append -NoTypeInformation
+  $game.Refresh()
+  $now=[DateTime]::UtcNow
+  $elapsed=[math]::Round(($now-$start).TotalSeconds,3)
+  $own | ForEach-Object { [pscustomobject]@{utc=$now.ToString('o');elapsed_s=$elapsed;pid=$gameId;instance=$_.InstanceName;counter=($_.Path -split '\\')[-1];value=$_.CookedValue} } | Export-Csv -LiteralPath $detail -Append -NoTypeInformation
+  [pscustomobject]@{utc=$now.ToString('o');elapsed_s=$elapsed;pid=$gameId;private_mib=[math]::Round($game.PrivateMemorySize64/1MB,2);working_set_mib=[math]::Round($game.WorkingSet64/1MB,2);peak_engine_pct=$peak;dedicated_mib=$dedMiB;shared_mib=$sharedMiB;engine_samples=$engines.Count} | Export-Csv -LiteralPath $Output -Append -NoTypeInformation
   Start-Sleep -Seconds $IntervalSeconds
  }
 } catch {Write-Warning "GPU counters unavailable or sampling failed: $_"}
