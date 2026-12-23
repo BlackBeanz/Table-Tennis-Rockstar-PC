@@ -567,18 +567,23 @@ namespace TableTennisLauncher
             };
         }
 
+        private static bool ValidGameSource(string path)
+        {
+            return !string.IsNullOrWhiteSpace(path) && (File.Exists(path) || (Directory.Exists(path) && File.Exists(Path.Combine(path, "default.xex"))));
+        }
+
         private void BrowseForIso()
         {
             var dlg = new Microsoft.Win32.OpenFileDialog
             {
-                Title = UiText.T("Select Rockstar Games Table Tennis ISO Image"),
-                Filter = UiText.T("Xbox 360 ISO Image (*.iso)|*.iso|All files (*.*)|*.*"),
+                Title = UiText.T("Select Table Tennis ISO or extracted default.xex"),
+                Filter = UiText.T("Game source (*.iso;default.xex)|*.iso;default.xex|All files (*.*)|*.*"),
                 InitialDirectory = distDir
             };
 
             if (dlg.ShowDialog() == true)
             {
-                txtIsoPath.Text = dlg.FileName;
+                txtIsoPath.Text = string.Equals(Path.GetFileName(dlg.FileName), "default.xex", StringComparison.OrdinalIgnoreCase) ? Path.GetDirectoryName(dlg.FileName) : dlg.FileName;
             }
         }
 
@@ -589,17 +594,17 @@ namespace TableTennisLauncher
 
             if (string.IsNullOrEmpty(path))
             {
-                txtIsoStatus.Text = UiText.T("⚠ Please select your ISO file to launch the game.");
+                txtIsoStatus.Text = UiText.T("Select an ISO or extracted default.xex to launch.");
                 txtIsoStatus.Foreground = new SolidColorBrush(Color.FromRgb(255, 180, 80));
             }
-            else if (File.Exists(path))
+            else if (ValidGameSource(path))
             {
-                txtIsoStatus.Text = UiText.T("✓ Valid ISO image found: ") + Path.GetFileName(path);
+                txtIsoStatus.Text = (Directory.Exists(path) ? "✓ Extracted game directory: " : "✓ Game image: ") + Path.GetFileName(path);
                 txtIsoStatus.Foreground = new SolidColorBrush(Color.FromRgb(70, 220, 130));
             }
             else
             {
-                txtIsoStatus.Text = UiText.T("✖ Specified ISO image not found on this computer.");
+                txtIsoStatus.Text = UiText.T("Game source not found or missing default.xex.");
                 txtIsoStatus.Foreground = new SolidColorBrush(Color.FromRgb(255, 90, 90));
             }
         }
@@ -1141,7 +1146,7 @@ namespace TableTennisLauncher
             }
 
             // Detect ISO automatically if missing from settings.ini or moved
-            if (string.IsNullOrEmpty(iso) || !File.Exists(iso))
+            if (!ValidGameSource(iso))
             {
                 try
                 {
@@ -1280,9 +1285,9 @@ namespace TableTennisLauncher
                 updateStatus.Text=UiText.T("An update is in progress. Finish it or reopen the launcher to recover.");return;
             }
             string selectedIso = txtIsoPath.Text.Trim();
-            if (string.IsNullOrEmpty(selectedIso) || !File.Exists(selectedIso))
+            if (!ValidGameSource(selectedIso))
             {
-                MessageBox.Show(UiText.T("Please select a valid Xbox 360 ISO image file using 'Browse...' before launching the game!"), UiText.T("ISO Image Missing"), MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(UiText.T("Select your ISO or default.xex inside an extracted game directory using Browse."), UiText.T("ISO Image Missing"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
