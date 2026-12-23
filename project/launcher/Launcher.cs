@@ -483,7 +483,7 @@ namespace TableTennisLauncher
         private string FsrReduction() {return new[]{"0.0","0.2","0.5","1.0","1.5","2.0"}[Math.Max(0,comboFsrSharp.SelectedIndex)];}
         private string CasSharpness() {return new[]{"0.0","0.25","0.5","0.75","1.0"}[Math.Max(0,comboCasSharp.SelectedIndex)];}
         private void ApplyGraphicsPreset(string name) {
-            comboAniso.SelectedIndex=0;
+            comboAniso.SelectedIndex=name=="Original scaling"?0:6;
             comboFsrSharp.SelectedIndex=1;
             comboCasSharp.SelectedIndex=0;
             comboFps.SelectedIndex=0;
