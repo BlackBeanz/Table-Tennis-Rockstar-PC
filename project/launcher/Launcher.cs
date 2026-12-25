@@ -52,6 +52,8 @@ namespace TableTennisLauncher
         private ComboBox comboFps, comboUltra, comboAspect, comboLanguage;
         private ComboBox comboAA, comboPost, comboRenderScale;
         private CheckBox chkFrameLog;
+        private ComboBox comboSlopeBias;
+        private CheckBox chkResourceCache;
         private ComboBox comboAniso, comboFsrSharp, comboCasSharp;
         private TextBlock txtStatus;
 
@@ -334,6 +336,11 @@ namespace TableTennisLauncher
             comboFsrSharp=AddGraphicsChoice(contentPanel,"FSR sharpness reduction (lower = sharper)",new[]{"0.0","0.2 (default)","0.5","1.0","1.5","2.0"},1);
             comboCasSharp=AddGraphicsChoice(contentPanel,"CAS additional sharpness",new[]{"0.0 (default)","0.25","0.5","0.75","1.0"},0);
 
+            contentPanel.Children.Add(CreateSectionTitle("EXPERIMENTAL RENDERING COMPATIBILITY"));
+            comboSlopeBias=AddGraphicsChoice(contentPanel,"Slope depth bias (requires custom Pong SDK)",new[]{"0x (diagnostic)","1x (original)","2x","3x","4x (recommended)","5x","6x","7x","8x"},4);
+            chkResourceCache=new CheckBox {Content="Native RPF read cache (custom Pong SDK)",IsChecked=true,Foreground=Brushes.White,Margin=new Thickness(0,4,0,8)};
+            contentPanel.Children.Add(chkResourceCache);
+            contentPanel.Children.Add(new TextBlock {Text="These options require the patched runtime and GPU plugin. Restart the game to apply.",TextWrapping=TextWrapping.Wrap,Foreground=Brushes.LightGray,FontSize=11});
             contentPanel.Children.Add(CreateSectionTitle(UiText.T("CONTROLLER BUTTON ICONS")));
             comboButtons = new ComboBox { Height = 28, Margin = new Thickness(0,4,0,8) };
             comboButtons.Items.Add(UiText.T("Automatic (controller type)"));
@@ -1123,6 +1130,8 @@ namespace TableTennisLauncher
                         if (key == "render_scale") int.TryParse(val,out renderScale);
                         if (key == "advanced_aniso_index") RestoreGraphicsChoice(comboAniso,val);
                         if (key == "advanced_fsr_index") RestoreGraphicsChoice(comboFsrSharp,val);
+                        if (key == "pong_slope_bias") RestoreGraphicsChoice(comboSlopeBias,val);
+                        if (key == "pong_resource_cache") { bool enabled; if (bool.TryParse(val,out enabled)) chkResourceCache.IsChecked=enabled; }
                         if (key == "advanced_cas_index") RestoreGraphicsChoice(comboCasSharp,val);
                         else if (key == "frame_log") bool.TryParse(val,out frameLog);
                         else if (key == "check_updates") bool.TryParse(val,out checkUpdates);
@@ -1244,6 +1253,8 @@ namespace TableTennisLauncher
                      "advanced_aniso_index="+comboAniso.SelectedIndex,
                      "advanced_fsr_index="+comboFsrSharp.SelectedIndex,
                      "advanced_cas_index="+comboCasSharp.SelectedIndex,
+                     "pong_slope_bias="+Math.Max(0,comboSlopeBias.SelectedIndex),
+                     "pong_resource_cache="+(chkResourceCache.IsChecked==true).ToString().ToLowerInvariant(),
                     "frame_log=" + (chkFrameLog.IsChecked == true).ToString().ToLowerInvariant(),
                     "display_aspect=" + SelectedAspect(),
                     "game_language=" + SelectedLanguage(),
@@ -1416,6 +1427,9 @@ namespace TableTennisLauncher
 
             try
             {
+                psi.EnvironmentVariables["PONG_SLOPE_BIAS"]=Math.Max(0,comboSlopeBias.SelectedIndex).ToString(System.Globalization.CultureInfo.InvariantCulture);
+                psi.EnvironmentVariables["PONG_RESOURCE_CACHE"]=chkResourceCache.IsChecked==true ? "1" : "0";
+                psi.EnvironmentVariables["PONG_GPU_FLUSH"]="0";
                 var game=Process.Start(psi);
                 try {HostSession.WatchGame(Path.GetDirectoryName(distDir.TrimEnd('\\')),game);} catch { }
                 game.Dispose();
