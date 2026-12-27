@@ -80,6 +80,12 @@ The name-only edit is gameplay-safe in this test, but does not supply a usable i
 
 Next: restore the known-good assets.rpf and test AudioSuffix alone (SWEDISH → ENGLISH), leaving AudioName=HANS and CharacterID=0. Record vocalizations, crowd reactions, and whether the announcer's player name and country change independently. If the two fields appear coupled, test both together in a separate stage; do not change the numeric audio ID until its use is mapped. Keep the 12-player baseline intact.
 
+## Runtime test 02 — AudioSuffix only (2026-12-27)
+
+Starting from the working donor-derived profile, change AudioSuffix from SWEDISH to ENGLISH while leaving AudioName=HANS and CharacterID=0. User confirmed the test works: the announcer now calls Peter Mark/England, and Peter has changed vocalizations. Crowd-specific behavior was not reported independently.
+
+This establishes that AudioSuffix is sufficient to switch both observed announcer identity and vocalizations despite the unchanged numeric CharacterID and AudioName. It does not yet establish the underlying bank-selection mechanism, or that a novel suffix can be registered. A paired HANS→SHANE change on the known ENGLISH test archive is the next controlled experiment; retain both the original 12-player and suffix-only backups. Do not infer that adding CANADIAN to a string table alone will create working audio.
+
 ## Next required files
 
 Upload the current working 12-player `assets.rpf` and active `flash.rpf` if their audit differs. For precise audio-bank analysis, send a metadata-only XSB/XWB inventory (or the locally extracted VO_HANS, FANS_HANS and ANNOUNCER bank headers / sound-bank metadata). Keep wave payloads local. To build independent carousel art, map the actual Flash timeline frames and artwork symbols; preserve the Random checks.
