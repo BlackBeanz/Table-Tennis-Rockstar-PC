@@ -62,6 +62,24 @@ The probe changes only Peter's AudioName from HANS to SHANE on the audited donor
 
 Additional single-field experiments, each from the restored baseline: `--field suffix --donor char_england` (SWEDISH→ENGLISH); `--field paddle --donor char_austria` (0→1); `--field intro --donor char_england` (existing music cue). They are lookup tests, not Peter's final voice or music. If selecting another bank does nothing while CharacterID stays 0, the native index may be decisive. Do not add ID 11 until the engine-side lookup is understood.
 
+## Runtime test 01 — AudioName only (2026-12-27)
+
+Peter's AudioName changed from HANS to SHANE; CharacterID, AudioSuffix and the remaining fields stayed at the Jesper baseline. User reports:
+
+| Check | Result |
+|---|---|
+| Character selection | Passed |
+| Exhibition starts | Passed |
+| Peter vocalizations | Absent |
+| Peter-specific fan sounds | Absent |
+| Announcer identity | Still Jesper/Sweden |
+| Jesper retains his audio | Passed |
+| Subsequent matches | Passed |
+
+The name-only edit is gameplay-safe in this test, but does not supply a usable independent voice or crowd profile. Silence is consistent with a mismatched lookup or an unloaded bank; it does not prove which field or native table controls loading. Announcer identity appears independent of AudioName in this test.
+
+Next: restore the known-good assets.rpf and test AudioSuffix alone (SWEDISH → ENGLISH), leaving AudioName=HANS and CharacterID=0. Record vocalizations, crowd reactions, and whether the announcer's player name and country change independently. If the two fields appear coupled, test both together in a separate stage; do not change the numeric audio ID until its use is mapped. Keep the 12-player baseline intact.
+
 ## Next required files
 
 Upload the current working 12-player `assets.rpf` and active `flash.rpf` if their audit differs. For precise audio-bank analysis, send a metadata-only XSB/XWB inventory (or the locally extracted VO_HANS, FANS_HANS and ANNOUNCER bank headers / sound-bank metadata). Keep wave payloads local. To build independent carousel art, map the actual Flash timeline frames and artwork symbols; preserve the Random checks.
