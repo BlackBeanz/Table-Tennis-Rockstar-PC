@@ -64,3 +64,32 @@ counts, so a TD cue index must not be assumed to equal a wave entry index.
   included in the distributed package.
 - The real XWBs, runtime audio registration capacity, and independent bank use
   remain untested; verify on the user's PC.
+
+## 0.2 routing marker follow-up
+
+The user reports Stage B plays Peter's audio normally. That establishes
+registration and basic gameplay stability, but the identical donor payloads
+make it impossible to distinguish the cloned bank from fallback use.
+
+The user's exported VO_PETER XWB is 657,408 bytes: XACT version 34, 78 entries,
+40-byte descriptors, 2048-byte alignment, no separate segment 2/3 data.
+Entry 0 uses format word 0x800ac443; the other 77 use 0x8007d003.
+The marker retains entry 0 and all 78 indices. The default reference entry 36
+has nominal 1.8054-second duration and 6144 bytes of locally encoded data.
+The 77 compatible descriptors and payloads are reconstructed into disjoint
+aligned slots without expanding the bank. Auxiliary fields are copied
+verbatim; no new encoding is introduced. The original source file's SHA-256
+is d8189c16bfa06d77bb194d4f973516dcd137060f1181b70fc832a879c6b65302.
+The private candidate itself is not distributed. The CLI only modifies the
+local VO_PETER archive entry and verifies all bytes outside it. The archive
+TOC and total size remain unchanged. This experiment does not modify assets.rpf
+or Peter's cue names, suffix, roster, fan bank, music, other characters,
+or announcer.
+
+The historical tag map has 84 ENGLISH and 20 SHANE matches in ANNOUNCER, 18
+ENGLISH in CROWD_RS, 16 ENGLISH in SM_CROWD_RS, 14 ENGLISH in FANS_SHANE. All 42
+VO_SHANE cues are UK_ prefixed. The same ENGLISH tag occurs in different
+positions in matchup and lead/trail cues: future aliases need both directions
+without replacing the original. Mark is the display name while SHANE is the
+internal bank/name cue token in this evidence. CANADIAN/PETER cue tables
+must be added deliberately after the runtime marker passes.
