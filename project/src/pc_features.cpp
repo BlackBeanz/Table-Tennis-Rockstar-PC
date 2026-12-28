@@ -27,9 +27,20 @@ void ApplyDisplay() {
   std::lock_guard lock(display_mutex);
   const auto size=surface.load();const bool match=gameplay.load();
   const auto mode=rex::cvar::GetFlagByName("display_aspect");
-  aspect.store(layout::PictureAspect(uint32_t(size>>32),uint32_t(size),mode,match));
   const auto output=match?mode:std::string("16:9");
-  rex::cvar::SetFlagByName("present_aspect_ratio",output);
+  if (!rex::cvar::SetFlagByName("present_aspect_ratio",output)) {
+    // Legacy SDK: keep original geometry rather than attempting widescreen
+    // camera/UI correction against an unknown presentation aspect.
+    aspect.store(layout::kBaseAspect);
+    rex::cvar::SetFlagByName("present_letterbox","true");
+    static bool warned=false; // serialized by display_mutex
+    if (!warned) {
+      REXLOG_WARN("PONG_UI: Presenter aspect control unavailable; using legacy 16:9 geometry. Select a 16:9 window.");
+      warned=true;
+    }
+    return;
+  }
+  aspect.store(layout::PictureAspect(uint32_t(size>>32),uint32_t(size),mode,match));
   rex::cvar::SetFlagByName("present_letterbox",output=="auto"?"false":"true");
 }
 

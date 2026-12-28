@@ -16,6 +16,7 @@
 
 
 #include <cstdlib>
+#include <exception>
 
 #include <rex/assert.h>
 #include <rex/cvar.h>
@@ -88,22 +89,40 @@ system::AchievementManager& ReXApp::achievements() const {
 }
 
 bool ReXApp::OnInitialize() {
-  if (!SetupEnvironment())
-    return false;
-  if (!SetupPresentation())
-    return false;
+  const char* stage = "environment";
+  try {
+    if (!SetupEnvironment())
+      return false;
+    stage = "presentation";
+    if (!SetupPresentation())
+      return false;
 
-  auto paths = OnFinalizePaths(resolved_defaults_, MakeResumeCallback());
-  if (!paths) {
-    // Async: consumer will invoke resume when ready. OnInitialize returns
-    // true so the event loop keeps pumping (wizard dialogs render).
+    stage = "finalize paths";
+    auto paths = OnFinalizePaths(resolved_defaults_, MakeResumeCallback());
+    if (!paths) {
+      // Async consumer resumes when ready.
+      return true;
+    }
+
+    stage = "runtime";
+    if (!ConstructRuntime(*paths))
+      return false;
+    stage = "launch module";
+    LaunchModule();
     return true;
-  }
-
-  if (!ConstructRuntime(*paths))
+  } catch (const std::exception& error) {
+    const auto msg = fmt::format("Project Pong startup failed during {}: {}", stage, error.what());
+    REXLOG_ERROR("{}", msg);
+    rex::FlushLogging();
+    rex::ShowSimpleMessageBox(rex::SimpleMessageBoxType::Error, msg);
     return false;
-  LaunchModule();
-  return true;
+  } catch (...) {
+    const auto msg = fmt::format("Project Pong startup failed during {} (unknown C++ exception).", stage);
+    REXLOG_ERROR("{}", msg);
+    rex::FlushLogging();
+    rex::ShowSimpleMessageBox(rex::SimpleMessageBoxType::Error, msg);
+    return false;
+  }
 }
 
 bool ReXApp::SetupEnvironment() {

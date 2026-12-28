@@ -298,11 +298,12 @@ class TabletennisApp : public rex::ReXApp {
     REXLOG_INFO("Game language: {} (Xbox system language {})",language,language_id);
 
     const auto picture_aspect=rex::cvar::GetFlagByName("display_aspect");
-    if(!rex::cvar::SetFlagByName("present_aspect_ratio","16:9")) {
-      throw std::runtime_error("Aspect locking requires the matching updated engine. Update the whole installation, including rexruntime.dll.");
-    }
-    rex::cvar::SetFlagByName("present_letterbox","true");
-    REXLOG_INFO("Picture aspect mode: {}",picture_aspect);
+    // Some engines register presenter flags only after the GPU plugin loads.
+    // Use the existing late-registration mechanism rather than throwing before
+    // graphics initialization. pc::ApplyDisplay will verify the setting again.
+    SetPluginFlag("present_aspect_ratio","16:9");
+    SetPluginFlag("present_letterbox","true");
+    REXLOG_INFO("Picture aspect requested: {}",picture_aspect);
 
     // Preserve the reported retail mode. With guest vsync off the SDK uses
     // a 1 kHz VBlank worker; the host pacer independently limits submissions.
