@@ -93,3 +93,32 @@ positions in matchup and lead/trail cues: future aliases need both directions
 without replacing the original. Mark is the display name while SHANE is the
 internal bank/name cue token in this evidence. CANADIAN/PETER cue tables
 must be added deliberately after the runtime marker passes.
+
+## 0.3 XSB pitch-only follow-up
+
+User observation on the 0.2 test: Peter remained silent while Mark and Jesper
+retained their normal vocalizations. The delivered marker report confirms
+the only changed RPF entry was vo_peter.xwb with every other byte unchanged.
+This is evidence consistent with independent selection, but cannot distinguish
+a failed decoder or an inaudible marker. The required control is restoring
+unmarked Stage B and confirming Peter's vocals return.
+
+The provided VO_SHANE XSB v34 has 42 simple cue records of 5 bytes at 0x847.
+They point to 42 contiguous sound records spanning 0xD2 through 0x846. The
+header pitch word is signed big-endian at record+4; all are zero in the
+original. The simple cue/name tables and per-record lengths were validated
+against the actual sample. 40 records have nonzero volume words; two (indices
+0 and 26) have zero volume and are left entirely unchanged. 0.3 sets pitch on
+the 40 records to +1200 cents, updates CRC-16/X-25, and verifies only those 82
+bytes changed. It stages the same-size vo_peter.xsb RPF entry and verifies
+the complete VO_PETER XWB plus every other archive byte unchanged.
+
+General references for the proposed pitch interpretation: Microsoft Learn
+IXACTWave::SetPitch (cents, range -1200 to +1200), and the independently
+documented XSB v40 sound-record layout at wiki.reblue.dev/bin/view/Format/XSB.
+The actual v34 file's structure is validated rather than assuming version
+40 compatibility. Runtime pitch might still be ignored or overridden.
+
+15 automated synthetic tests and an end-to-end simulated archive test with
+the actual uploaded donor XSB and voice XWB passed. Runtime result not yet
+known. The 0.2 XWB replacement should not be retained.
