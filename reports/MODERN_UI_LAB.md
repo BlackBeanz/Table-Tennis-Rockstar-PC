@@ -105,3 +105,7 @@ build and live getter behavior require the Windows test above.
 Next milestone: validate the live score and type mappings, then find separate
 score-only sprite visibility control in the HUD script. Never disable the whole
 HUD: retain focus, serve, shot, rally and pause information.
+
+## Modified ISO: verified external menu archive (0.1.1)
+
+If setup rejects a rebuilt ISO because `flash.rpf` differs from retail, supply your own original `flash.rpf` using `--flash-archive PATH`. Both the ISO executable and the external archive must still pass their exact existing hash checks. The build then patches the verified external archive into the local `dist` menu override. The ISO and external file are not modified. This does not preserve custom Flash UI changes in that ISO; other assets remain on the selected ISO. The default build path still requires the original archive inside the ISO. Tested with a mocked disc reader and the verified original archive, including negative hash checks; Windows build not yet exercised.

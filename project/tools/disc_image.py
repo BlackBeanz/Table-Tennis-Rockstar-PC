@@ -77,26 +77,37 @@ class DiscImage:
         return self.read(self.base + sector * 2048, size)
 
 
-def read_inputs(iso):
+def read_inputs(iso, flash_archive=None):
     with DiscImage(iso) as disc:
         xex = disc.file('default.xex', 16 * 1024 * 1024)
         if hashlib.sha256(xex).hexdigest() != XEX_SHA256:
             raise ValueError('Unsupported game executable. Expected the retail USA/Europe release (Title ID 545407DF).')
-        flash = disc.file('assets/resource/flash/flash.rpf', 32 * 1024 * 1024)
+        if flash_archive is None:
+            flash = disc.file('assets/resource/flash/flash.rpf', 32 * 1024 * 1024)
+    if flash_archive is not None:
+        archive_path = Path(flash_archive)
+        if not archive_path.is_file() or archive_path.stat().st_size > 32 * 1024 * 1024:
+            raise ValueError('Invalid external flash.rpf file')
+        flash = archive_path.read_bytes()
     from patch_menu import ORIGINAL_ARCHIVE
     if hashlib.sha256(flash).hexdigest() != ORIGINAL_ARCHIVE:
-        raise ValueError('Unsupported menu archive in the selected ISO')
+        if flash_archive is not None:
+            raise ValueError('External flash.rpf does not match the supported original archive')
+        raise ValueError('Unsupported menu archive in the selected ISO; provide the original flash.rpf with --flash-archive')
     return xex, flash
 
 
-def validate(iso):
-    read_inputs(iso)
-    print('Supported retail ISO verified. The disc image is unchanged.', flush=True)
+def validate(iso, flash_archive=None):
+    read_inputs(iso, flash_archive)
+    if flash_archive is None:
+        print('Supported retail ISO verified. The disc image is unchanged.', flush=True)
+    else:
+        print('Retail executable and external original flash.rpf verified. Other ISO assets were not verified; ISO unchanged.', flush=True)
 
 
-def extract(iso, root):
+def extract(iso, root, flash_archive=None):
     root = Path(root)
-    xex, flash = read_inputs(iso)
+    xex, flash = read_inputs(iso, flash_archive)
     # Validate both inputs before producing any files. The ISO is opened read-only.
     paths = {root / 'private_work/default.xex': xex,
              root / 'dist/assets/resource/flash/flash.rpf': flash}
@@ -106,3 +117,5 @@ def extract(iso, root):
         temp.write_bytes(data)
         temp.replace(path)
     print('Extracted supported executable and menu archive locally; ISO unchanged.', flush=True)
+    if flash_archive is not None:
+        print('Using verified original flash.rpf from external file; the ISO menu archive is not used.', flush=True)

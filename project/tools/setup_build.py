@@ -134,6 +134,7 @@ def build_tools():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--iso', type=Path)
+    parser.add_argument('--flash-archive', type=Path, help='Use a separate hash-verified original flash.rpf for the local menu override; ISO remains read-only')
     parser.add_argument('--sdk', type=Path, help='Use an installed ReXGlue SDK v0.10.0; no SDK download')
     parser.add_argument('--no-download', action='store_true')
     parser.add_argument('--prepare-only', action='store_true', help='Extract, patch and generate without compiling')
@@ -155,14 +156,14 @@ def main():
     if iso.suffix.lower() != '.iso':
         raise ValueError('Select a retail Xbox 360 ISO file')
     if args.validate_iso:
-        validate(iso)
+        validate(iso, args.flash_archive)
         return
     # Check compilers first, before downloading or generating game material.
     tools = build_tools() if not args.prepare_only else None
     print('STAGE:Preparing game build support', flush=True)
     sdk = find_sdk(args.sdk, args.no_download)
     print('STAGE:Preparing your local game files', flush=True)
-    extract(iso, ROOT)
+    extract(iso, ROOT, args.flash_archive)
     patch_menu(ROOT / 'dist/assets/resource/flash/flash.rpf', online=(sdk / '.tabletennis-community-sdk').is_file())
     print('STAGE:Generating your local game', flush=True)
     # Existing generated files may contain native edits from an older release.
