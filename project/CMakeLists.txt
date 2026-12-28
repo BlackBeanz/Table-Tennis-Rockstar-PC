@@ -24,6 +24,7 @@ set(TABLETENNIS_SOURCES
     src/pc_features.cpp
     src/pc_settings.cpp
     src/photo_mode.cpp
+    src/broadcast_scoreboard.cpp
     src/update_ui.cpp
     src/achievement_ui.cpp
     src/button_prompts.cpp
@@ -67,3 +68,4 @@ if(EXISTS "${TT_SDK_ROOT}/.tabletennis-community-sdk")
     target_compile_definitions(tabletennis_recomp PRIVATE TT_COMMUNITY_NETWORK=1)
     target_sources(tabletennis PRIVATE src/system_link.cpp)
 endif()
+

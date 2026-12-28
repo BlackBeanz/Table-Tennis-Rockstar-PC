@@ -2,6 +2,7 @@
 // Adapted from ThisIsAkill/Table-Tennis-Linux, ded80880299e26db86289326d31f1a8a2479fc82 (MIT).
 #include "generated/default/tabletennis_init.h"
 #include "photo_mode.h"
+#include "broadcast_scoreboard.h"
 #include "achievement_ui.h"
 #include "frame_pacer.h"
 #include "pc_features.h"
@@ -500,6 +501,7 @@ extern "C" void sub_821709F8(PPCContext& ctx, uint8_t* base) {
 extern "C" void __imp__sub_823F9318(PPCContext& ctx,uint8_t* base);
 extern "C" void sub_823F9318(PPCContext& ctx,uint8_t* base) {
   if(ctx.r4.u32) tabletennis::photo::ObserveHud(reinterpret_cast<const char*>(base+ctx.r4.u32));
+  tabletennis::broadcast::ObserveHud(ctx,base);
   __imp__sub_823F9318(ctx,base);
 }
 
@@ -534,3 +536,4 @@ extern "C" void sub_82153598(PPCContext& ctx,uint8_t* base) {
   __imp__sub_82153598(ctx,base);
   REX_STORE_U32(view+824,original);
 }
+

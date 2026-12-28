@@ -1,5 +1,6 @@
 #include "generated/default/tabletennis_init.h"
 #include "pc_features.h"
+#include "broadcast_scoreboard.h"
 #include "pc_settings.h"
 #include "system_link.h"
 #include "screen_layout.h"
@@ -61,6 +62,7 @@ void SetSurfaceSize(uint32_t width, uint32_t height) {
   if(old!=surface.load()) REXLOG_INFO("Display surface: {}x{}; picture aspect {:.6f}",width,height,aspect.load());
 }
 void SetGameplay(bool active) {
+  if(active) tabletennis::broadcast::MarkGameplay();
   if(gameplay.exchange(active)==active) return;
   ApplyDisplay();
   REXLOG_INFO("Picture context: {}; aspect {:.6f}",active?"gameplay":"menu",aspect.load());
@@ -124,3 +126,4 @@ void RequestQuit() {
   if (HWND window = game_window.load()) PostMessageW(window, WM_CLOSE, 0, 0);
 }
 }
+

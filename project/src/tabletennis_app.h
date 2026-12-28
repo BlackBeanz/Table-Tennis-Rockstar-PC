@@ -17,6 +17,7 @@
 #include "frame_pacer.h"
 #include "stats_window.h"
 #include "photo_mode.h"
+#include "broadcast_scoreboard.h"
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -153,9 +154,11 @@ class TabletennisApp : public rex::ReXApp {
   }
 
   ~TabletennisApp() override {
+    broadcast_overlay_.reset();
     photo_ui_alive_->store(false);
     tabletennis::photo::Shutdown();
     rex::ui::UnregisterBind("bind_photo_mode");
+    rex::ui::UnregisterBind("bind_modern_scoreboard");
     tabletennis::updates::Stop();
     tabletennis::pc_settings::SetOpenCallback({});
     tabletennis::pc::SetAchievementsToggle({});
@@ -181,6 +184,7 @@ class TabletennisApp : public rex::ReXApp {
   }
   void OnKeyUp(rex::ui::KeyEvent& event) override {tabletennis::photo::HandleKey(event,false);}
   bool OnWindowCloseRequested() override {
+    broadcast_overlay_.reset();
     photo_ui_alive_->store(false);
     tabletennis::photo::Shutdown();
     return true;
@@ -410,6 +414,10 @@ class TabletennisApp : public rex::ReXApp {
       tabletennis::stats_window::Show(window()->GetNativeWindowHandle());
     }
 
+    rex::ui::RegisterBind("bind_modern_scoreboard","F8","Toggle experimental broadcast scoreboard",[this] {
+      if(broadcast_overlay_) broadcast_overlay_.reset();
+      else if(imgui_drawer()) broadcast_overlay_=std::make_unique<tabletennis::broadcast::Overlay>(imgui_drawer());
+    });
     // Hotkey F10 toggles FPS overlay during gameplay
     rex::ui::RegisterBind("bind_photo_mode","F9","Photo Mode",[]{tabletennis::photo::RequestToggle();});
     rex::ui::RegisterBind("bind_toggle_fps", "F10", "Toggle In-Game FPS Counter", [this] {
@@ -506,5 +514,7 @@ class TabletennisApp : public rex::ReXApp {
 
   ImFont* loading_font_ = nullptr;
   std::unique_ptr<StartupDialog> startup_dialog_;
+  std::unique_ptr<tabletennis::broadcast::Overlay> broadcast_overlay_;
   rex::ui::ImGuiDrawer* imgui_drawer_ = nullptr;
 };
+
