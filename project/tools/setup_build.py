@@ -134,6 +134,8 @@ def main():
     parser.add_argument('--iso', type=Path)
     parser.add_argument('--sdk', type=Path, help='Use an installed ReXGlue SDK v0.10.0; no SDK download')
     parser.add_argument('--no-download', action='store_true')
+    parser.add_argument('--doubles-trace', action='store_true', help='Install bounded local match/actor discovery tracing')
+    parser.add_argument('--doubles-probe', action='append', default=[], help='Extra verified generated function name to trace; repeat as needed')
     parser.add_argument('--prepare-only', action='store_true', help='Extract, patch and generate without compiling')
     parser.add_argument('--jobs', type=int, default=min(8, os.cpu_count() or 2))
     parser.add_argument('--check-tools', action='store_true', help='Check the compiler environment without building')
@@ -167,6 +169,10 @@ def main():
     # Recreate the supported input before applying the current hash-checked rules.
     run([sdk / 'bin/rexglue.exe', 'codegen', ROOT / 'project/tabletennis_manifest.toml', '--ignore-stamp'], cwd=ROOT)
     patch_native(ROOT / 'project/generated/default')
+    if args.doubles_trace or args.doubles_probe:
+        from doubles_spawn_probe import prepare
+        prepare(ROOT / 'project/generated/default', ROOT / 'dist/Pong-DoublesSpawn-Scan.json',
+                extra=args.doubles_probe, trace=True)
     if args.prepare_only:
         print('Preparation complete. Original-derived files remain local and ignored by Git.', flush=True)
         return
